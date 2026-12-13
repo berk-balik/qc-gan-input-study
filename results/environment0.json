@@ -1,0 +1,7 @@
+{
+  "torch": "2.14.1+cu130",
+  "device": "cuda",
+  "threads": 1,
+  "parts": 1,
+  "processor": "Tesla T4"
+}
