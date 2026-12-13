@@ -1,6 +1,15 @@
 # QC-GAN Tiny modelinin zamansal log-genlik farkına duyarlılığı
 
-Yamauchi ve arkadaşlarının Interspeech 2026 bildirisindeki tek kanallı konuşma iyileştirme görevini VoiceBank+DEMAND üzerinde inceler. Yazarların önceden eğittiği 35.341 parametreli üretici sabittir. Bu çalışma bir test zamanı duyarlılık deneyidir. Model eğitimi yapılmaz.
+Yamauchi ve arkadaşlarının Interspeech 2026 bildirisindeki QC-GAN Tiny modelinin ilk giriş kanalını VoiceBank+DEMAND üzerinde inceliyoruz. Time, ardışık zaman çerçevelerinin log-genlik farkını kullanır. Zero bu kanalı sıfırlar. Freq komşu frekans kutularının log-genlik farkını kullanır. Diğer üç kanal sabit kalır.
+
+## İki deney, aynı 824 test kaydı
+
+1. **Rapordaki deney** — Yayımlanan üretici ağırlıkları sabit tutularak üç giriş karşılaştırıldı. [Colab defteri](QC_GAN_Colab.ipynb) · [Tek kayıt demosu](QC_GAN_Colab_Demo.ipynb) · [Sonuçlar](results/all_scores.csv)
+2. **Rapordan sonraki ek deney** — Aynı başlangıç ağırlıklarından üç ayrı üreticiye 1.000 kayıtla beşer epoch ince ayar uygulandı. 100 doğrulama kaydıyla her koşul için en iyi epoch seçildi. [Yöntem ve sonuçlar](fine_tuning/README.md) · [Eğitim defteri](fine_tuning/QC_GAN_Ek_Egitim_1000.ipynb) · [Ağırlıklar](fine_tuning/weights/) · [Karşılaştırma](fine_tuning/results/karsilastirma.csv)
+
+İnce ayardan sonra üç girişte de ortalama STOI ve SI-SDR yükseldi, PESQ düştü. Time her iki deneyde de üç ölçütte en yüksek ortalamayı verdi. Ek deney yalnızca üreticiyi spektral kayıpla günceller. Test kümesi iki konuşmacı içerir.
+
+Aşağıdaki yerel komutlar ve sonuçlar ilk deneye aittir. Ek deneyi tekrarlamak için [ince ayar talimatlarını](fine_tuning/README.md) izleyin.
 
 ## Hızlı başlangıç
 
@@ -16,7 +25,7 @@ python evaluate.py --out run824
 python summarize.py --out run824
 ```
 
-Kod CUDA varsa kullanır. Linux'ta PESQ derlenirken clang bulunamazsa kurulu GCC için pip komutunun başına CC=gcc CXX=g++ ekleyin. Her yeni koşu için farklı çıktı dizini seçin. Aynı isimli parça dosyaları üzerine yazılır. Birden fazla CPU süreci için evaluate.py komutunu aynı dizine --parts 4 ile --part 0, 1, 2, 3 değerlerinin her biri için birer defa çalıştırın. Bellek kullanımı artar. --skip K ilk K kaydı atlar. Özeti yalnızca tüm parçalar tamamlandığında oluşturun.
+Kod CUDA varsa kullanır. Linux'ta PESQ derlenirken clang bulunamazsa kurulu GCC için pip komutunun başına CC=gcc CXX=g++ ekleyin. Her yeni koşu için farklı çıktı dizini seçin. Aynı isimli parça dosyaları üzerine yazılır. Birden fazla CPU süreci için evaluate.py komutunu aynı dizine --parts 4 ile --part 0, 1, 2, 3 değerlerinin her biri için birer defa çalıştırın. Bellek kullanımı artar. `--skip K` ilk K kaydı atlar. Bu seçenek mevcut CSV dosyasına ekleme yapmaz. Önceki çıktıları korumak için ayrı bir klasör kullanın. Özeti yalnızca tüm parçalar tamamlandığında oluşturun.
 
 ## Deney
 
@@ -51,7 +60,7 @@ Bildirideki Tiny sonuçları 3,23 PESQ ve 0,94 STOI olarak raporlanmıştır. Bu
 
 ## Genişletilmiş değerlendirme
 
-Hazır sonuçların özetini yeniden üretmek için paket dizininde şu komut yeterlidir. Edinburgh test etiketleri analysis.py içinde yer alır.
+Bu komut sonuç klasöründeki özet ve grafikleri yeniden yazar. Hazır sonuçların özetini yeniden üretmek için paket dizininde şu komut yeterlidir. Edinburgh test etiketleri analysis.py içinde yer alır.
 
 ```bash
 python analysis.py --out results
@@ -64,7 +73,9 @@ python extend.py --out run824
 python analysis.py --out run824
 ```
 
-Pilot için iki komuta sırasıyla `--limit 24` ve `--expected 24` ekleyip `--out pilot` kullanın. extend.py tamamlanan kayıtları atlar. Yeni süre ölçümleri için yeni klasör kullanın. - all_scores.csv her dosyanın üç metriğini, ortamını, etiket SNR değerini, süresini ve RTF değerlerini içerir. snr_db resmi etikettir. waveform_snr_db tam dalga biçimi enerjilerinden elde edilen kontrol değeridir. Gruplama yalnızca resmi etiketlere dayanır.
+Pilot için iki komuta sırasıyla `--limit 24` ve `--expected 24` ekleyip `--out pilot` kullanın. extend.py tamamlanan kayıtları atlar. Yeni süre ölçümleri için yeni klasör kullanın.
+
+- all_scores.csv her dosyanın üç metriğini, ortamını, etiket SNR değerini, süresini ve RTF değerlerini içerir. snr_db resmi etikettir. waveform_snr_db tam dalga biçimi enerjilerinden elde edilen kontrol değeridir. Gruplama yalnızca resmi etiketlere dayanır.
 - groups.csv genel, konuşmacı, ortam ve SNR ortalamalarını verir. snr.pdf ve snr.png aynı şeklin iki sürümüdür.
 - tests.csv iki alternatif ile özgün girdi arasında altı çift yönlü tam işaret testi içerir. Farklar özgün eksi alternatif olarak hesaplanır. Eşitlikler testten çıkarılır. Holm düzeltmesi altı testi birlikte ele alır. Test, pozitif fark olasılığını 0,5 ile karşılaştırır. İki konuşmacıdaki kayıtlar ilişkili olabileceğinden sonuçları keşifsel yorumlayın.
 - rtf.csv için toplam süre / toplam ses süresi ve kayıt RTF dağılımının medyanı ile 95. yüzdeliği verilir. Süreler donanım ve eşzamanlı işlem yüküne bağlıdır. Bunlar akış gecikmesi ölçümü değildir.
