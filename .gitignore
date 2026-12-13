@@ -1,0 +1,8 @@
+QC-GAN/
+*.parquet
+*.zip
+__pycache__/
+.venv/
+run*/
+pilot/
+demo_out/

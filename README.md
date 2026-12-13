@@ -4,12 +4,18 @@ Yamauchi ve arkadaşlarının Interspeech 2026 bildirisindeki QC-GAN Tiny modeli
 
 ## İki deney, aynı 824 test kaydı
 
-1. **Rapordaki deney** — Yayımlanan üretici ağırlıkları sabit tutularak üç giriş karşılaştırıldı. [Colab defteri](QC_GAN_Colab.ipynb) · [Tek kayıt demosu](QC_GAN_Colab_Demo.ipynb) · [Sonuçlar](results/all_scores.csv)
-2. **Rapordan sonraki ek deney** — Aynı başlangıç ağırlıklarından üç ayrı üreticiye 1.000 kayıtla beşer epoch ince ayar uygulandı. 100 doğrulama kaydıyla her koşul için en iyi epoch seçildi. [Yöntem ve sonuçlar](fine_tuning/README.md) · [Eğitim defteri](fine_tuning/QC_GAN_Ek_Egitim_1000.ipynb) · [Ağırlıklar](fine_tuning/weights/) · [Karşılaştırma](fine_tuning/results/karsilastirma.csv)
+1. **Aşama 1 · Sabit ağırlıklar** — Yayımlanan üretici ağırlıkları sabit tutularak üç giriş karşılaştırıldı. [Colab defteri](QC_GAN_Colab.ipynb) · [İki aşamalı ses demosu](QC_GAN_Colab_Demo.ipynb) · [Sonuçlar](results/all_scores.csv)
+2. **Aşama 2 · İnce ayar** — Aynı başlangıç ağırlıklarından üç ayrı üreticiye 1.000 kayıtla beşer epoch ince ayar uygulandı. 100 doğrulama kaydıyla her koşul için en iyi epoch seçildi. [Yöntem ve sonuçlar](fine_tuning/README.md) · [Eğitim defteri](fine_tuning/QC_GAN_Ek_Egitim_1000.ipynb) · [Ağırlıklar](fine_tuning/weights/) · [Karşılaştırma](fine_tuning/results/karsilastirma.csv)
 
 İnce ayardan sonra üç girişte de ortalama STOI ve SI-SDR yükseldi, PESQ düştü. Time her iki deneyde de üç ölçütte en yüksek ortalamayı verdi. Ek deney yalnızca üreticiyi spektral kayıpla günceller. Test kümesi iki konuşmacı içerir.
 
 Aşağıdaki yerel komutlar ve sonuçlar ilk deneye aittir. Ek deneyi tekrarlamak için [ince ayar talimatlarını](fine_tuning/README.md) izleyin.
+
+## Karşılaştırmalı demo
+
+Colab için [demo defterini](QC_GAN_Colab_Demo.ipynb) açın. Yerel kullanımda aşağıdaki kurulum ve `prepare.py` adımlarından sonra `python compare_demo.py` çalıştırın. Sekiz ses dosyası, spektrogramlar ve puanlar `demo_out/` klasörüne yazılır. Örnek p257_191 için GPU ve CPU arasında son basamaklarda fark olabilir.
+
+`python verify_ft.py` 824 ortak kimliği, ağ ağırlıklarının SHA-256 özetlerini, dokuz eşleştirilmiş değişimi ve Holm testlerini kontrol eder. `demo.py` yalnızca ilk aşamanın komut satırı örneğidir.
 
 ## Hızlı başlangıç
 
@@ -34,16 +40,16 @@ Kod CUDA varsa kullanır. Linux'ta PESQ derlenirken clang bulunamazsa kurulu GCC
 - Dört giriş kanalından son üçü log-genlik, faz kosinüsü ve faz sinüsüdür. İlk kanalda **time** ardışık zaman çerçevelerinin log-genlik farkı, **zero** sıfır, **freq** komşu frekans kutularının log-genlik farkıdır. İlk fark sınırda sıfırdır. **noisy** işlenmemiş gürültülü kayıttır.
 - evaluate.py sabit tohumla (2026) karıştırılmış temiz ve gürültülü kayıt çiftlerini tam uzunlukta işler. İlk iki örneğin seslerini saklar. PESQ-WB (16 kHz) ve klasik STOI değerleri temiz referansa göre hesaplanır. Her iki ölçütte yüksek değer daha iyidir.
 - summarize.py kayıt sayısını ve benzersizliği kontrol eder. scores.csv kayıt bazında puanları, means.csv genel ve konuşmacı bazında aritmetik ortalamaları, paired.csv aynı kayıttaki farkların ortalama ve medyanını verir. wins ilk koşulun daha yüksek olduğu kayıt sayısıdır. spectrogram.png ortak renk ölçeği kullanır.
-- Testte değiştirilen özellik, eğitimde görülen dağılımdan sapar. Sonuçlar farklı temsillerle ayrı ayrı eğitilen modellerin sıralamasını göstermez. İki test konuşmacısından daha geniş bir topluluğa genelleme sınırlıdır.
+- Testte değiştirilen özellik, eğitimde görülen dağılımdan sapar. İlk aşama sabit ağırlıklara duyarlılığı ölçer. İkinci aşama, aynı ön eğitimden başlayan üreticileri karşılaştırır. İki test konuşmacısından daha geniş bir topluluğa genelleme sınırlıdır.
 
 ## Kaynak ve kapsam
 
-- [Bildiri](https://doi.org/10.21437/Interspeech.2026-889), S. Yamauchi, H. Tamori, M. Sakai, Y. Yamano ve T. Nitta, Interspeech 2026, s. 5156–5165. Özellikle Denklem 19 ve Tablo 4.
+- [Bildiri](https://doi.org/10.21437/Interspeech.2026-889), S. Yamauchi, H. Tamori, M. Sakai, Y. Yamano ve T. Nitta, Interspeech 2026, s. 5156–5165. Özellikle Denklem 19–20 ve Tablo 2, 4.
 - [QC-GAN kodu ve ağırlıkları](https://github.com/asahi-research/QC-GAN) yazarlara aittir. Bu projenin katkısı kontrollü kanal değişimi, kayıt bazında eşleştirilmiş değerlendirme ve sonuç analizidir.
 - [VoiceBank+DEMAND 16 kHz](https://huggingface.co/datasets/JacobLinCool/VoiceBank-DEMAND-16k), C. Valentini-Botinhao ve arkadaşlarının veri setinin JacobLinCool tarafından sunulan kopyası, CC BY 4.0. Örnek seslerde clean ve noisy kaynak, diğerleri model çıktılarıdır.
 - Paket test veritabanının tamamını veya yazarların model dosyalarını içermez. Bunlar çalıştırma sırasında indirilir. Paylaşmadan önce kullandığınız kaynakların lisans ve atıf koşullarını inceleyin.
 
-## Tam test sonuçları
+## İlk aşamanın test sonuçları
 
 Google Colab, NVIDIA Tesla T4, PyTorch 2.14.1+cu130. Tek süreçte 824 benzersiz test kaydı işlendi. Özgün girişin RTF değeri 0,1052.
 

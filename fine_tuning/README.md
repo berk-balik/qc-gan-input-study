@@ -1,6 +1,6 @@
 # QC-GAN Tiny ek ince ayar deneyi
 
-Rapor, ağırlıkların sabit tutulduğu ilk deneyi anlatır. Bu klasör rapor tamamlandıktan sonra yapılan ikinci deneyi içerir.
+Bu klasör rapordaki ikinci deneyin kodlarını ve sonuçlarını içerir. İlk aşamada sabit tutulan üretici ağırlıkları burada her giriş için ayrı ayrı güncellenir.
 
 [QC-GAN](https://github.com/asahi-research/QC-GAN) üreticisinin aynı başlangıç ağırlıklarıyla üç ayrı koşul çalıştırıldı. Time zamansal farkı korur, Zero ilk kanalı sıfırlar, Freq frekans farkını kullanır. Diğer üç kanal aynıdır. Her koşulda [VoiceBank+DEMAND](https://huggingface.co/datasets/JacobLinCool/VoiceBank-DEMAND-16k) eğitim bölümünden aynı 1.000 çift kullanıldı. Ayrı iki konuşmacıdan 100 kayıt doğrulamaya ayrıldı. Ön eğitimde bu konuşmacılar görülmüş olabilir.
 
